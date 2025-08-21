@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phonics Journey</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = { theme: { extend: {} } }
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style type="text/tailwindcss">
+        :root {
+            --primary: #667EEA;
+            --primary-light: #9F7AEA;
+            --success: #48BB78;
+            --warning: #F6AD55;
+            --danger: #FC8181;
+            --gradient: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+            --gradient-warm: linear-gradient(135deg, #F093FB 0%, #F5576C 100%);
+            --gradient-success: linear-gradient(135deg, #48BB78 0%, #38B2AC 100%);
+        }
+        body {
+            font-family: 'Rubik', sans-serif;
+            background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+            min-height: 100vh;
+        }
+        .english-font { font-family: 'Quicksand', sans-serif; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+        }
+        .btn-primary {
+            background: var(--gradient);
+            color: white;
+            padding: 12px 32px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.9);
+            color: #667EEA;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s, background 0.2s, border-color 0.2s;
+        }
+        .btn-secondary:hover {
+            background: white;
+            border-color: #667EEA;
+            transform: translateY(-2px);
+        }
+        .skill-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border: 2px solid transparent;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+        }
+        .skill-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient);
+            transform: scaleX(0);
+            transition: transform 0.3s;
+        }
+        .skill-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+            border-color: rgba(102, 126, 234, 0.3);
+        }
+        .skill-card.mastered {
+            background: linear-gradient(135deg, rgba(72, 187, 120, 0.1) 0%, rgba(56, 178, 172, 0.1) 100%);
+            border-color: #48BB78;
+        }
+        .skill-card.mastered::before {
+            background: var(--gradient-success);
+            transform: scaleX(1);
+        }
+        .progress-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #E2E8F0;
+            display: inline-block;
+            margin: 0 2px;
+            transition: all 0.3s;
+        }
+        .progress-dot.completed {
+            background: #48BB78;
+            transform: scale(1.3);
+        }
+        .step-button {
+            background: white;
+            border: 2px solid #E2E8F0;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            color: #4A5568;
+            min-width: 120px;
+            transition: all 0.2s;
+        }
+        .step-button:hover:not(:disabled) {
+            background: var(--gradient);
+            color: white;
+            border-color: transparent;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        .step-button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .step-button.completed {
+            background: var(--gradient-success);
+            color: white;
+            border-color: transparent;
+        }
+        .floating-emoji {
+            position: fixed;
+            font-size: 2rem;
+            animation: float-up 3s ease-out forwards;
+            pointer-events: none;
+            z-index: 1000;
+        }
+        @keyframes float-up {
+            0% { opacity: 1; transform: translateY(0) rotate(0deg); }
+            100% { opacity: 0; transform: translateY(-200px) rotate(360deg); }
+        }
+        .celebration { animation: celebrate 0.6s ease-out; }
+        @keyframes celebrate {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.1) rotate(5deg); }
+            75% { transform: scale(1.1) rotate(-5deg); }
+        }
+        .pulse { animation: pulse 2s infinite; }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .modal-backdrop {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+        .option-button {
+            background: white;
+            border: 3px solid #E2E8F0;
+            padding: 16px 24px;
+            border-radius: 16px;
+            font-size: 1.5rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            min-width: 150px;
+        }
+        .option-button:hover:not(:disabled) {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(159, 122, 234, 0.1) 100%);
+            border-color: #667EEA;
+            transform: scale(1.05);
+        }
+        .option-button.correct {
+            background: var(--gradient-success);
+            color: white;
+            border-color: transparent;
+            animation: correct-bounce 0.5s ease-out;
+        }
+        @keyframes correct-bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        .option-button.incorrect {
+            background: linear-gradient(135deg, #FC8181 0%, #F56565 100%);
+            color: white;
+            border-color: transparent;
+            animation: shake 0.5s;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(10px); }
+            75% { transform: translateX(-10px); }
+        }
+        .speaker-btn {
+            background: linear-gradient(135deg, #F093FB 0%, #F5576C 100%);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.3);
+            transition: all 0.2s;
+        }
+        .speaker-btn:hover {
+            transform: scale(1.1) rotate(10deg);
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.4);
+        }
+        .speaker-btn:active { transform: scale(0.95); }
+        .achievement-badge {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            display: inline-block;
+            animation: glow 2s ease-in-out infinite;
+        }
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 10px rgba(255, 215, 0, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.8); }
+        }
+        .welcome-title {
+            background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 3.5rem;
+            font-weight: 700;
+        }
+        .streak-counter {
+            background: linear-gradient(135deg, #F6AD55 0%, #ED8936 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        /* New styles for the "Build the Word" drill */
+        .letter-box {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border: 2px solid #E2E8F0;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0 4px;
+        }
+        .letter-choice {
+            width: 50px;
+            height: 50px;
+            background: white;
+            border: 2px solid #CBD5E0;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #4A5568;
+            margin: 0 4px;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .letter-choice:active {
+            cursor: grabbing;
+            transform: scale(1.1);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div id="splash-screen" class="glass-card p-12 max-w-lg text-center">
+        <div class="mb-8">
+            <h1 class="welcome-title mb-4">Phonics Journey</h1>
+            <p class="text-xl text-gray-600">مغامرة ممتعة لتعلم الأصوات الإنجليزية</p>
+        </div>
+        <div class="space-y-4">
+            <div class="text-6xl mb-6">🚀</div>
+            <button id="start-btn" class="btn-primary text-xl pulse"> هيا نبدأ المغامرة! </button>
+        </div>
+    </div>
+
+    <div id="app" class="w-full max-w-7xl hidden">
+        <header class="glass-card p-6 mb-6 text-center">
+            <div class="flex justify-between items-center">
+                <div class="streak-counter"> 🔥 <span id="streak-count">0</span> يوم </div>
+                <h1 id="main-title" class="text-3xl font-bold text-gray-800">اختر مهارة</h1>
+                <div class="text-sm text-gray-600"> <span id="points-display">0 نقطة ⭐</span> </div>
+            </div>
+        </header>
+
+        <main id="skills-view" class="glass-card p-8">
+            <div class="mb-6 text-center"> <p class="text-gray-600">اختر مهارة لتبدأ التعلم</p> </div>
+            <div id="skills-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </main>
+
+        <main id="technique-view" class="glass-card p-8 hidden">
+            <button id="back-btn" class="btn-secondary mb-6"> ← رجوع </button>
+            <div id="subskills-container" class="space-y-4"></div>
+        </main>
+    </div>
+
+    <div id="activity-modal" class="hidden fixed inset-0 z-40 modal-backdrop flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-4xl p-8 flex flex-col max-h-[90vh]">
+            <div class="flex justify-between items-center mb-6">
+                <h2 id="modal-title" class="text-3xl font-bold text-gray-800"></h2>
+                <div id="modal-progress" class="text-lg text-gray-600"></div>
+            </div>
+            <div id="modal-body" class="flex-grow text-center overflow-y-auto"></div>
+            <div id="modal-feedback" class="h-12 mt-4 text-center text-xl font-bold"></div>
+            <div id="modal-footer" class="mt-6 flex justify-center items-center gap-4">
+                <button id="modal-exit-btn" class="btn-secondary">خروج</button>
+                <button id="modal-action-btn" class="btn-primary">التالي</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="success-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-md p-8 text-center">
+            <div class="text-6xl mb-4">🎉</div>
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">رائع جداً!</h2>
+            <p id="success-message" class="text-xl text-gray-600 mb-6"></p>
+            <div id="success-reward" class="achievement-badge text-xl mb-6"></div>
+            <button id="success-close-btn" class="btn-primary">استمر</button>
+        </div>
+    </div>
+
+    <script>
+        'use strict';
+        class DataManager {
+            constructor() {
+                this.techniques = [
+                    { 
+                        id: 'silent_e', 
+                        name: "The Magic E", 
+                        name_ar: "حرف E السحري",
+                        icon: "✨",
+                        color: "from-purple-400 to-pink-400",
+                        subSkills: [
+                            { id: 'a_e', name: "تحويل صوت A", icon: "🎭", learn_info: "<b>القاعدة السحرية:</b> عندما نضيف حرف 'e' في نهاية الكلمة، يتحول صوت 'a' من قصير إلى طويل!", examples: [ { before: 'hat', after: 'hate' }, { before: 'mat', after: 'mate' }, { before: 'can', after: 'cane' }, { before: 'cap', after: 'cape' } ], drill: { type: 'morph', instruction: "اضغط على الزر السحري لإضافة 'e' وشاهد التحول!", pairs: [['pan', 'pane'], ['plan', 'plane'], ['sam', 'same'], ['fat', 'fate']] }, quiz: { instruction: "استمع واختر الكلمة الصحيحة", questions: [ { audio: 'cane', options: ['can', 'cane'], answer: 'cane' }, { audio: 'made', options: ['mad', 'made'], answer: 'made' }, { audio: 'tape', options: ['tap', 'tape'], answer: 'tape' } ] } },
+                            { id: 'i_e', name: "تحويل صوت I", icon: "🎪", learn_info: "<b>القاعدة السحرية:</b> حرف 'e' يحول صوت 'i' من قصير إلى طويل أيضاً!", examples: [ { before: 'kit', after: 'kite' }, { before: 'pin', after: 'pine' }, { before: 'fin', after: 'fine' }, { before: 'bit', after: 'bite' } ], drill: { type: 'sort', instruction: "هل هذه الكلمة بها صوت 'i' الطويل، مثل كلمة kite؟", correct: ['like', 'time', 'nine', 'ride'], incorrect: ['sit', 'big', 'lip', 'win'] }, quiz: { instruction: "استمع واختر الكلمة الصحيحة", questions: [ { audio: 'kite', options: ['kit', 'kite'], answer: 'kite' }, { audio: 'fine', options: ['fin', 'fine'], answer: 'fine' }, { audio: 'bite', options: ['bit', 'bite'], answer: 'bite' } ] } },
+                            { id: 'o_e', name: "تحويل صوت O", icon: "🎩", learn_info: "<b>القاعدة السحرية:</b> حرف 'e' يغير صوت 'o' من قصير إلى طويل.", examples: [ { before: 'hop', after: 'hope' }, { before: 'rob', after: 'robe' }, { before: 'not', after: 'note' }, { before: 'cod', after: 'code' } ], drill: { type: 'morph', instruction: "اضغط على الزر السحري لإضافة 'e' وشاهد التحول!", pairs: [['rod', 'rode'], ['glob', 'globe']] }, quiz: { instruction: "استمع واختر الكلمة الصحيحة", questions: [ { audio: 'hope', options: ['hop', 'hope'], answer: 'hope' }, { audio: 'note', options: ['not', 'note'], answer: 'note' }, { audio: 'robe', options: ['rob', 'robe'], answer: 'robe' } ] } },
+                            { id: 'u_e', name: "تحويل صوت U", icon: "🦄", learn_info: "<b>القاعدة السحرية:</b> حرف 'e' يغير صوت 'u' ليقول اسمه (صوت طويل).", examples: [ { before: 'cub', after: 'cube' }, { before: 'cut', after: 'cute' }, { before: 'tub', after: 'tube' }, { before: 'us', after: 'use' } ], drill: { type: 'sort', instruction: "هل هذه الكلمة بها صوت 'u' الطويل، مثل كلمة cute؟", correct: ['flute', 'june', 'rude', 'fuse'], incorrect: ['run', 'fun', 'duck', 'bus'] }, quiz: { instruction: "استمع واختر الكلمة الصحيحة", questions: [ { audio: 'cube', options: ['cub', 'cube'], answer: 'cube' }, { audio: 'cute', options: ['cut', 'cute'], answer: 'cute' }, { audio: 'use', options: ['us', 'use'], answer: 'use' } ] } }
+                        ] 
+                    },
+                    { 
+                        id: 'vowel_teams', 
+                        name: "Team Sounds",
+                        name_ar: "أصوات الفريق",
+                        icon: "👥",
+                        color: "from-blue-400 to-teal-400",
+                        subSkills: [
+                            { id: 'ee_ea', name: "فريق EE و EA", icon: "🤝", learn_info: "<b>عندما يعمل الحرفان معاً:</b> الفريقان 'ee' و 'ea' ينتجان صوت 'e' الطويل!", examples: [ { before: 'met', after: 'meet' }, { before: 'bet', after: 'beat' }, { before: 'fed', after: 'feed' }, { before: 'set', after: 'seat' } ], drill: { type: 'fill_in_blank', instruction: "اختر الفريق الصحيح لإكمال الكلمة", questions: [ { partial: 's__d', correct: 'ee', options: ['ee', 'ea'], answer: 'seed'}, { partial: 't__m', correct: 'ea', options: ['ee', 'ea'], answer: 'team'}, { partial: 'f__t', correct: 'ee', options: ['ee', 'ea'], answer: 'feet'} ] }, quiz: { instruction: "استمع واختر الكلمة الصحيحة", questions: [ { audio: 'feet', options: ['feet', 'fit'], answer: 'feet' }, { audio: 'beat', options: ['bet', 'beat'], answer: 'beat' }, { audio: 'team', options: ['tim', 'team'], answer: 'team' } ] } },
+                            { id: 'ai_ay', name: "فريق AI و AY", icon: "🌟", learn_info: "<b>أصدقاء صوت A:</b> الفريقان 'ai' و 'ay' ينتجان صوت 'a' الطويل!", examples: [ { before: 'ran', after: 'rain' }, { before: 'pan', after: 'pain' }, { before: 'plan', after: 'plain' }, { before: 'tr', after: 'tray' } ], drill: { type: 'odd_one_out', instruction: "ابحث عن الكلمة ذات صوت الحرف المتحرك المختلف", questions: [ { options: ['rain', 'play', 'cake', 'cat'], answer: 'cat' }, { options: ['day', 'van', 'train', 'main'], answer: 'van' } ] }, quiz: { instruction: "استمع واختر الكلمة الصحيحة", questions: [ { audio: 'rain', options: ['ran', 'rain'], answer: 'rain' }, { audio: 'play', options: ['pla', 'play'], answer: 'play' }, { audio: 'pain', options: ['pan', 'pain'], answer: 'pain' } ] } }
+                        ] 
+                    },
+                    { 
+                        id: 'soft_sounds', 
+                        name: "Soft Sounds",
+                        name_ar: "الأصوات الناعمة",
+                        icon: "🍃",
+                        color: "from-green-400 to-emerald-400",
+                        subSkills: [
+                            { id: 'soft_c', name: "حرف C الناعم", icon: "🐍", learn_info: "<b>التحول العجيب:</b> حرف 'c' يصبح ناعماً (مثل صوت س) عندما يأتي بعده e, i, أو y!", examples: [ { before: 'cat', after: 'cent' }, { before: 'car', after: 'city' }, { before: 'cup', after: 'cycle' } ], drill: { type: 'sort', instruction: "هل هذه الكلمة بها صوت C الناعم، مثل كلمة cent؟", correct: ['cell', 'face', 'rice', 'city'], incorrect: ['can', 'cup', 'cold', 'cat'] }, quiz: { instruction: "استمع واختر الكلمة الصحيحة", questions: [ { audio: 'cell', options: ['cell', 'call'], answer: 'cell' }, { audio: 'rice', options: ['rice', 'rock'], answer: 'rice' } ] } },
+                            { id: 'soft_g', name: "حرف G الناعم", icon: "🦒", learn_info: "<b>التحول العجيب:</b> حرف 'g' يصبح ناعماً (مثل صوت ج) عندما يأتي بعده e, i, أو y!", examples: [ { before: 'go', after: 'gem' }, { before: 'gas', after: 'gym' }, { before: 'got', after: 'giant' } ], drill: { type: 'odd_one_out', instruction: "ابحث عن الكلمة ذات صوت G المختلف", questions: [ { options: ['gem', 'gym', 'giant', 'gold'], answer: 'gold' }, { options: ['page', 'gym', 'gentle', 'gate'], answer: 'gate' } ] }, quiz: { instruction: "استمع واختر الكلمة الصحيحة", questions: [ { audio: 'gem', options: ['gem', 'game'], answer: 'gem' }, { audio: 'page', options: ['page', 'cage'], answer: 'page' } ] } }
+                        ] 
+                    },
+                    {
+                        id: 'r_controlled',
+                        name: "R-Controlled Vowels",
+                        name_ar: "حروف العلة مع R",
+                        icon: "🚗",
+                        color: "from-orange-400 to-red-400",
+                        subSkills: [
+                            { id: 'er_ir_ur', name: "صوت /er/ (er, ir, ur)", icon: "🐦", learn_info: "<b>القاعدة القوية:</b> حرف 'r' يسيطر على الحرف المتحرك الذي قبله! المجموعات <b>er</b>, <b>ir</b>, و <b>ur</b> غالبًا ما تصدر نفس الصوت.", examples: [ { before: 'her', after: 'her' }, { before: 'bird', after: 'bird' }, { before: 'turn', after: 'turn' } ], drill: { type: 'sort', instruction: "هل هذه الكلمة بها صوت /er/، مثل كلمة her؟", correct: ['first', 'burn', 'serve', 'girl'], incorrect: ['fire', 'farm', 'for', 'four'] }, quiz: { instruction: "استمع واختر الكلمة الصحيحة", questions: [ { audio: 'bird', options: ['bird', 'beard'], answer: 'bird' }, { audio: 'turn', options: ['turn', 'torn'], answer: 'turn' }, { audio: 'her', options: ['her', 'here'], answer: 'her' } ] } },
+                            { id: 'ar_or', name: "أصوات /ar/ و /or/", icon: "🌽", learn_info: "<b>القاعدة القوية:</b> حرف 'r' يغير أيضًا أصوات 'a' و 'o'. استمع جيدًا للفرق بينهما.", examples: [ { before: 'car', after: 'car' }, { before: 'fork', after: 'fork' }, { before: 'star', after: 'star' }, { before: 'corn', after: 'corn' } ], drill: { type: 'odd_one_out', instruction: "ابحث عن الكلمة ذات الصوت المختلف", questions: [ { options: ['car', 'star', 'park', 'fork'], answer: 'fork' }, { options: ['corn', 'art', 'short', 'storm'], answer: 'art' } ] }, quiz: { instruction: "استمع واختر الكلمة الصحيحة", questions: [ { audio: 'car', options: ['car', 'core'], answer: 'car' }, { audio: 'fork', options: ['fork', 'park'], answer: 'fork' }, { audio: 'star', options: ['star', 'store'], answer: 'star' } ] } }
+                        ]
+                    },
+                    {
+                        id: 'production_drills',
+                        name: "Production Drills",
+                        name_ar: "تمارين الإنتاج (الإملاء)",
+                        icon: "🔨",
+                        color: "from-yellow-400 to-amber-500",
+                        subSkills: [
+                            { id: 'build_a_word_1', name: "بناء الكلمات البسيطة", icon: "🧱", isDirectDrill: true, drill: { type: 'build_the_word', instruction: "استمع، ثم قم ببناء الكلمة", questions: [ { word: 'cat', image: '🐈' }, { word: 'sun', image: '☀️' }, { word: 'dog', image: '🐕' }, { word: 'hat', image: '👒' }, { word: 'bed', image: '🛏️' }, { word: 'cup', image: '☕' }, { word: 'pen', image: '🖊️' }, { word: 'box', image: '📦' } ] }, quiz: { instruction: "استمع، ثم اختر الإملاء الصحيح", questions: [ { audio: 'cup', options: ['cup', 'cap'], answer: 'cup' }, { audio: 'pin', options: ['pin', 'pen'], answer: 'pin' }, { audio: 'hot', options: ['hot', 'hat'], answer: 'hot' } ] } },
+                            { id: 'build_a_word_2', name: "بناء الكلمات المتقدمة", icon: "🏗️", isDirectDrill: true, drill: { type: 'build_the_word', instruction: "استمع، ثم قم ببناء الكلمة", questions: [ { word: 'fish', image: '🐟' }, { word: 'cake', image: '🍰' }, { word: 'boat', image: '⛵' }, { word: 'feet', image: '👣' }, { word: 'rain', image: '🌧️' }, { word: 'kite', image: '🪁' }, { word: 'moon', image: '🌕' }, { word: 'star', image: '⭐' } ] }, quiz: { instruction: "استمع، ثم اختر الإملاء الصحيح", questions: [ { audio: 'ship', options: ['ship', 'shop'], answer: 'ship' }, { audio: 'kite', options: ['kite', 'kit'], answer: 'kite' }, { audio: 'seal', options: ['seal', 'sail'], answer: 'seal' } ] } }
+                        ]
+                    }
+                ];
+                this.encouragingMessages = [ "أحسنت! 🌟", "رائع! 🎉", "ممتاز! 👏", "مذهل! 🚀", "بطل! 🏆", "عمل رائع! ✨" ];
+            }
+            getTechnique(id) { return this.techniques.find(t => t.id === id); }
+            getSubSkill(techniqueId, subSkillId) { const technique = this.getTechnique(techniqueId); return technique ? technique.subSkills.find(s => s.id === subSkillId) : null; }
+            getRandomEncouragement() { return this.encouragingMessages[Math.floor(Math.random() * this.encouragingMessages.length)]; }
+        }
+        class AudioManager {
+            constructor() { this.voice = null; this.init(); }
+            init() { if (!('speechSynthesis' in window)) return; this.loadVoices(); if (window.speechSynthesis.onvoiceschanged !== undefined) { window.speechSynthesis.onvoiceschanged = () => this.loadVoices(); } }
+            loadVoices() { const voices = window.speechSynthesis.getVoices(); this.voice = voices.find(v => v.lang.startsWith('en') && v.name.includes('Google')) || voices.find(v => v.lang.startsWith('en-US')) || voices.find(v => v.lang.startsWith('en')); }
+            speak(text) { try { if (!('speechSynthesis' in window) || !text) return; window.speechSynthesis.cancel(); const utterance = new SpeechSynthesisUtterance(text); utterance.lang = 'en-US'; utterance.rate = 0.9; if (this.voice) utterance.voice = this.voice; window.speechSynthesis.speak(utterance); } catch (error) { console.error('Speech synthesis error:', error); } }
+        }
+        class StateManager {
+            constructor() { this.userProgress = { points: 0, streak: 0, lastVisit: null, techniques: {} }; this.currentTechniqueId = null; this.activitySession = {}; this.loadProgress(); }
+            saveProgress() { try { localStorage.setItem('modernPhonicsProgress', JSON.stringify(this.userProgress)); } catch (error) { console.error('Failed to save progress:', error); } }
+            loadProgress() { try { const saved = localStorage.getItem('modernPhonicsProgress'); if (saved) { this.userProgress = JSON.parse(saved); } this.updateStreak(); } catch (error) { console.error('Failed to load progress:', error); } }
+            updateStreak() { const today = new Date().toDateString(); const lastVisit = this.userProgress.lastVisit; if (!lastVisit) { this.userProgress.streak = 1; } else if (lastVisit !== today) { const yesterday = new Date(Date.now() - 86400000).toDateString(); if (lastVisit === yesterday) { this.userProgress.streak++; } else { this.userProgress.streak = 1; } } this.userProgress.lastVisit = today; this.saveProgress(); }
+            addPoints(points) { this.userProgress.points += points; this.saveProgress(); }
+            getTechniqueProgress(techniqueId) { if (!this.userProgress.techniques[techniqueId]) { this.userProgress.techniques[techniqueId] = { id: techniqueId, mastered: false, subSkills: {} }; } return this.userProgress.techniques[techniqueId]; }
+            markStepComplete(techniqueId, subSkillId, step) { const techProgress = this.getTechniqueProgress(techniqueId); if (!techProgress.subSkills[subSkillId]) { techProgress.subSkills[subSkillId] = []; } if (!techProgress.subSkills[subSkillId].includes(step)) { techProgress.subSkills[subSkillId].push(step); this.addPoints(10); this.saveProgress(); } return techProgress; }
+            markTechniqueMastered(techniqueId) { const techProgress = this.getTechniqueProgress(techniqueId); techProgress.mastered = true; this.addPoints(50); this.saveProgress(); }
+        }
+        class UIManager {
+            constructor(dataManager, stateManager, audioManager) { this.data = dataManager; this.state = stateManager; this.audio = audioManager; this.elements = {}; this.initElements(); }
+            initElements() { const ids = [ 'splash-screen', 'start-btn', 'app', 'main-title', 'skills-view', 'technique-view', 'skills-grid', 'back-btn', 'subskills-container', 'activity-modal', 'modal-title', 'modal-progress', 'modal-body', 'modal-feedback', 'modal-action-btn', 'modal-exit-btn', 'success-modal', 'success-message', 'success-reward', 'success-close-btn', 'points-display', 'streak-count' ]; ids.forEach(id => { this.elements[id.replace(/-/g, '_')] = document.getElementById(id); }); this.updateHeader(); }
+            updateHeader() { this.elements.points_display.textContent = `${this.state.userProgress.points} نقطة ⭐`; this.elements.streak_count.textContent = this.state.userProgress.streak; }
+            showView(viewName) { [this.elements.skills_view, this.elements.technique_view].forEach(v => v.classList.add('hidden')); if (viewName === 'skills') { this.elements.main_title.textContent = "اختر مهارة"; this.elements.skills_view.classList.remove('hidden'); } else if (viewName === 'technique') { this.elements.technique_view.classList.remove('hidden'); } }
+            renderSkillsGrid() { const { skills_grid } = this.elements; skills_grid.innerHTML = ''; this.data.techniques.forEach(tech => { const techProgress = this.state.getTechniqueProgress(tech.id); const isMastered = techProgress.mastered; const completedSteps = Object.values(techProgress.subSkills).flat().length; const totalSteps = tech.subSkills.length * 3; const progressPercentage = totalSteps > 0 ? (completedSteps / totalSteps) * 100 : 0; const card = document.createElement('div'); card.className = `skill-card ${isMastered ? 'mastered' : ''}`; card.dataset.techniqueId = tech.id; card.innerHTML = ` <div class="flex items-center justify-between mb-4"> <div class="text-4xl">${tech.icon}</div> ${isMastered ? '<span class="achievement-badge">مُتقن!</span>' : ''} </div> <h3 class="text-xl font-bold text-gray-800 mb-2 english-font">${tech.name}</h3> <p class="text-gray-600 mb-4">${tech.name_ar}</p> <div class="w-full bg-gray-200 rounded-full h-2 mb-2"> <div class="bg-gradient-to-r ${tech.color} h-2 rounded-full transition-all duration-500" style="width: ${progressPercentage}%"></div> </div> <div class="text-sm text-gray-500">${completedSteps} / ${totalSteps} خطوة</div> `; skills_grid.appendChild(card); }); this.showView('skills'); this.updateHeader(); }
+            renderTechniqueView(techniqueId) { const { main_title, subskills_container } = this.elements; const tech = this.data.getTechnique(techniqueId); const techProgress = this.state.getTechniqueProgress(techniqueId); main_title.textContent = tech.name_ar; subskills_container.innerHTML = ''; tech.subSkills.forEach(subSkill => { const subSkillProgress = techProgress.subSkills[subSkill.id] || []; const card = document.createElement('div'); card.className = 'skill-card p-4'; let buttonsHTML = ''; if (subSkill.isDirectDrill) { const drillCompleted = subSkillProgress.includes('drill'); buttonsHTML = ` <div class="flex-grow flex items-center justify-end gap-2"> <button class="btn-primary step-button flex-grow ${drillCompleted ? 'opacity-50' : ''}" data-step="drill" data-subskill-id="${subSkill.id}" ${drillCompleted ? 'disabled' : ''}>🎯 ابدأ التمرين</button> <button class="step-button ${subSkillProgress.includes('quiz') ? 'completed' : ''}" data-step="quiz" data-subskill-id="${subSkill.id}" ${!drillCompleted ? 'disabled' : ''}>🏆 اختبار</button> </div> `; } else { buttonsHTML = ` <div class="flex gap-2"> <button class="step-button ${subSkillProgress.includes('learn') ? 'completed' : ''}" data-step="learn" data-subskill-id="${subSkill.id}">📖 تعلم</button> <button class="step-button ${subSkillProgress.includes('drill') ? 'completed' : ''}" data-step="drill" data-subskill-id="${subSkill.id}" ${!subSkillProgress.includes('learn') ? 'disabled' : ''}>🎯 تمرين</button> <button class="step-button ${subSkillProgress.includes('quiz') ? 'completed' : ''}" data-step="quiz" data-subskill-id="${subSkill.id}" ${!subSkillProgress.includes('drill') ? 'disabled' : ''}>🏆 اختبار</button> </div> `; } card.innerHTML = ` <div class="flex items-center justify-between flex-wrap gap-y-4"> <div class="flex items-center gap-3"> <span class="text-3xl">${subSkill.icon}</span> <h3 class="text-xl font-bold text-gray-800">${subSkill.name}</h3> </div> ${buttonsHTML} </div> `; subskills_container.appendChild(card); }); this.showView('technique'); }
+            showModal() { this.elements.activity_modal.classList.remove('hidden'); }
+            hideModal() { this.elements.activity_modal.classList.add('hidden'); }
+            showSuccessModal(message, reward) { this.elements.success_message.textContent = message; this.elements.success_reward.textContent = reward; this.elements.success_modal.classList.remove('hidden'); this.createCelebrationEmojis(); }
+            hideSuccessModal() { this.elements.success_modal.classList.add('hidden'); }
+            showFeedback(isCorrect, container = this.elements.modal_feedback) { const message = isCorrect ? this.data.getRandomEncouragement() : "حاول مرة أخرى 💪"; container.innerHTML = `<span class="${isCorrect ? 'text-green-500' : 'text-red-500'}">${message}</span>`; if (isCorrect) { this.createFloatingEmoji('⭐'); } }
+            createFloatingEmoji(emoji) { const element = document.createElement('div'); element.className = 'floating-emoji'; element.textContent = emoji; element.style.left = `${Math.random() * window.innerWidth}px`; element.style.bottom = '20px'; document.body.appendChild(element); setTimeout(() => element.remove(), 3000); }
+            createCelebrationEmojis() { const emojis = ['🎉', '⭐', '🎊', '✨', '🎈']; for (let i = 0; i < 10; i++) { setTimeout(() => { this.createFloatingEmoji(emojis[Math.floor(Math.random() * emojis.length)]); }, i * 100); } }
+        }
+        class GameEngine {
+            constructor(dataManager, stateManager, uiManager, audioManager) { this.data = dataManager; this.state = stateManager; this.ui = uiManager; this.audio = audioManager; }
+            runActivity(techniqueId, subSkillId, step) { const subSkill = this.data.getSubSkill(techniqueId, subSkillId); if (!subSkill) return; this.state.activitySession = { techniqueId, subSkillId, step }; this.ui.elements.modal_progress.innerHTML = ''; this.ui.elements.modal_exit_btn.style.display = 'none'; this.ui.elements.modal_action_btn.style.display = 'inline-block'; this.ui.elements.modal_action_btn.onclick = null; if (subSkill.isDirectDrill && step === 'drill') { this.startSession(subSkill, step); } else { switch(step) { case 'learn': this.renderLearnActivity(subSkill); break; case 'drill': case 'quiz': this.startSession(subSkill, step); break; } } this.ui.showModal(); }
+            renderLearnActivity(subSkill) { this.ui.elements.modal_title.innerHTML = `<span class="text-4xl mr-3">${subSkill.icon}</span> ${subSkill.name}`; this.ui.elements.modal_action_btn.textContent = "فهمت! 💪"; if (!subSkill.examples || subSkill.examples.length === 0) { this.ui.elements.modal_body.innerHTML = `<div class="text-lg text-gray-700 mb-8">${subSkill.learn_info}</div>`; return; } const examplesHTML = subSkill.examples.map(ex => ` <div class="bg-white p-4 rounded-xl shadow-sm hover:shadow-lg transition-shadow"> <div class="flex items-center justify-center gap-4"> <div class="text-center"> <div class="text-3xl english-font mb-2">${ex.before}</div> <button class="speaker-btn" data-speak="${ex.before}" aria-label="Listen to ${ex.before}"> <svg class="w-8 h-8 text-white pointer-events-none" fill="currentColor" viewBox="0 0 20 20"> <path d="M10 3.5L6 7H3v6h3l4 3.5v-13z"/> <path d="M14 10a4 4 0 00-4-4v8a4 4 0 004-4z"/> </svg> </button> </div> ${ex.before !== ex.after ? `<span class="text-3xl">➡️</span> <div class="text-center"> <div class="text-3xl english-font font-bold text-purple-600 mb-2">${ex.after}</div> <button class="speaker-btn" data-speak="${ex.after}" aria-label="Listen to ${ex.after}"> <svg class="w-8 h-8 text-white pointer-events-none" fill="currentColor" viewBox="0 0 20 20"> <path d="M10 3.5L6 7H3v6h3l4 3.5v-13z"/> <path d="M14 10a4 4 0 00-4-4v8a4 4 0 004-4z"/> </svg> </button </div>` : ''} </div> </div> `).join(''); this.ui.elements.modal_body.innerHTML = ` <div class="text-lg text-gray-700 mb-8">${subSkill.learn_info}</div> <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${examplesHTML}</div> `; }
+            startSession(subSkill, step) { const data = step === 'drill' ? subSkill.drill : subSkill.quiz; this.ui.elements.modal_title.textContent = step === 'drill' ? '🎯 التمرين' : '🏆 الاختبار'; this.ui.elements.modal_action_btn.style.display = 'none'; this.ui.elements.modal_exit_btn.style.display = 'inline-block'; let questions = this.prepareQuestions(subSkill, data); this.state.activitySession.questions = this.shuffleArray(questions).slice(0, 5); this.state.activitySession.currentIndex = 0; this.state.activitySession.correctAnswers = 0; this.renderCurrentQuestion(); }
+            shuffleArray(array) { const newArr = [...array]; for (let i = newArr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [newArr[i], newArr[j]] = [newArr[j], newArr[i]]; } return newArr; }
+            prepareQuestions(subSkill, data) { if (data.type === 'sort') { return [...data.correct.map(w => ({ word: w, isCorrect: true })), ...data.incorrect.map(w => ({ word: w, isCorrect: false }))]; } else { return data.questions || data.pairs?.map(p => ({ pair: p })) || []; } }
+            renderCurrentQuestion() { const { questions, currentIndex } = this.state.activitySession; const q = questions[currentIndex]; this.ui.elements.modal_feedback.innerHTML = ''; this.ui.elements.modal_action_btn.style.display = 'none'; this.ui.elements.modal_progress.innerHTML = `<div class="flex gap-2">${questions.map((_, i) => `<span class="progress-dot ${i < currentIndex ? 'completed' : ''} ${i === currentIndex ? 'pulse' : ''}"></span>`).join('')}</div>`; const { step, subSkillId, techniqueId } = this.state.activitySession; const subSkill = this.data.getSubSkill(techniqueId, subSkillId); const data = step === 'drill' ? subSkill.drill : subSkill.quiz; const renderer = new QuestionRenderer(this.ui, this.audio, this); renderer.render(data.type || 'quiz', q, data, subSkill); }
+            handleAnswer(isCorrect, element) { this.ui.showFeedback(isCorrect); if (element) element.classList.add(isCorrect ? 'correct' : 'incorrect'); if (isCorrect) { document.querySelectorAll('.option-button, #action-btn, .letter-choice').forEach(b => b.style.pointerEvents = 'none'); this.state.activitySession.correctAnswers++; this.state.activitySession.currentIndex++; this.ui.elements.modal_action_btn.style.display = 'inline-block'; if (this.state.activitySession.currentIndex < this.state.activitySession.questions.length) { this.ui.elements.modal_action_btn.textContent = "التالي ➡️"; this.ui.elements.modal_action_btn.onclick = () => this.renderCurrentQuestion(); } else { this.ui.elements.modal_action_btn.textContent = "إنهاء 🎉"; this.ui.elements.modal_action_btn.onclick = () => this.endSession(); } } else { if (element) { element.style.pointerEvents = 'none'; setTimeout(() => { element.classList.remove('incorrect'); element.style.pointerEvents = 'auto'; }, 1000); } } }
+            endSession() { const { techniqueId, subSkillId, step } = this.state.activitySession; const subSkill = this.data.getSubSkill(techniqueId, subSkillId); if (step === 'learn') { this.state.markStepComplete(techniqueId, subSkillId, step); this.ui.hideModal(); this.ui.showSuccessModal('أحسنت! لقد أكملت الدرس', '+10 نقاط ⭐'); setTimeout(() => { this.ui.hideSuccessModal(); this.ui.renderTechniqueView(techniqueId); }, 2000); return; } const { correctAnswers, questions } = this.state.activitySession; const pass = (correctAnswers / questions.length) >= 0.8; if (pass) { if (subSkill.isDirectDrill) { this.state.markStepComplete(techniqueId, subSkillId, 'learn'); } const techProgress = this.state.markStepComplete(techniqueId, subSkillId, step); const technique = this.data.getTechnique(techniqueId); const allSubSkillsMastered = technique.subSkills.every(ss => (this.state.getTechniqueProgress(techniqueId).subSkills[ss.id] || []).length === 3); if (allSubSkillsMastered && !techProgress.mastered) { this.state.markTechniqueMastered(techniqueId); this.ui.hideModal(); this.ui.showSuccessModal(`لقد أتقنت مهارة ${technique.name_ar}!`, `+50 نقطة 🎊`); } else { this.ui.hideModal(); this.ui.showSuccessModal(step === 'drill' ? 'أحسنت في التمرين!' : 'نجحت في الاختبار!', `+10 نقاط ⭐`); } } else { this.ui.hideModal(); } this.state.activitySession = {}; setTimeout(() => { this.ui.hideSuccessModal(); this.ui.renderTechniqueView(techniqueId); }, 2000); }
+        }
+        class QuestionRenderer {
+            constructor(uiManager, audioManager, gameEngine) { this.ui = uiManager; this.audio = audioManager; this.game = gameEngine; }
+            render(type, question, data, subSkill) { const renderers = { 'morph': () => this.renderMorph(question, data), 'sort': () => this.renderSort(question, data), 'fill_in_blank': () => this.renderFillInBlank(question, data), 'odd_one_out': () => this.renderOddOneOut(question, data), 'build_the_word': () => this.renderBuildTheWord(question, data), 'quiz': () => this.renderQuiz(question, data) }; (renderers[type] || renderers['quiz'])(); }
+            renderMorph(q, data) { this.ui.elements.modal_body.innerHTML = ` <p class="text-xl text-gray-600 mb-8">${data.instruction}</p> <div dir="ltr" class="text-6xl english-font font-bold mb-8"> <span class="text-gray-800">${q.pair[0]}</span> <span class="mx-4">➡️</span> <span id="target-word" class="text-gray-400">${q.pair[0]}_</span> </div> <button id="action-btn" class="btn-primary text-3xl"> ✨ أضف E السحري </button> `; document.getElementById('action-btn').onclick = e => { const target = document.getElementById('target-word'); target.textContent = q.pair[1]; target.classList.add('text-purple-600', 'celebration'); this.audio.speak(q.pair[1]); this.game.handleAnswer(true, e.target); }; }
+            renderSort(q, data) { const { word, isCorrect } = q; this.ui.elements.modal_body.innerHTML = ` <p class="text-xl text-gray-600 mb-8">${data.instruction}</p> <div class="text-5xl english-font font-bold mb-8">${word}</div> <div class="flex justify-center gap-4"> <button class="option-button" data-correct="${isCorrect}"> ✅ نعم </button> <button class="option-button" data-correct="${!isCorrect}"> ❌ لا </button> </div> `; document.querySelectorAll('.option-button').forEach(btn => { btn.onclick = () => { this.audio.speak(word); const isRight = btn.dataset.correct === 'true'; this.game.handleAnswer(isRight, btn); }; }); }
+            renderFillInBlank(q, data) { const { partial, options, answer, correct } = q; this.ui.elements.modal_body.innerHTML = ` <p class="text-xl text-gray-600 mb-8">${data.instruction}</p> <div dir="ltr" class="text-6xl english-font font-bold mb-8"> ${partial.replace('__', '<span id="blank" class="text-purple-400">__</span>')} </div> <div class="flex justify-center gap-4"> ${options.map(opt => `<button class="option-button english-font" data-option="${opt}">${opt}</button>`).join('')} </div> `; document.querySelectorAll('.option-button').forEach(btn => { btn.onclick = () => { const isCorrect = btn.dataset.option === correct; if (isCorrect) { document.getElementById('blank').textContent = correct; this.audio.speak(answer); } this.game.handleAnswer(isCorrect, btn); }; }); }
+            renderOddOneOut(q, data) { const { options, answer } = q; this.ui.elements.modal_body.innerHTML = ` <p class="text-xl text-gray-600 mb-8">${data.instruction}</p> <div class="grid grid-cols-2 gap-4"> ${options.map(opt => `<button class="option-button english-font" data-word="${opt}">${opt}</button>`).join('')} </div> `; document.querySelectorAll('.option-button').forEach(btn => { btn.onclick = () => { this.audio.speak(btn.dataset.word); this.game.handleAnswer(btn.dataset.word === answer, btn); }; }); }
+            renderQuiz(q, data) { this.ui.elements.modal_body.innerHTML = ` <p class="text-xl text-gray-600 mb-8">${data.instruction}</p> <button data-speak="${q.audio}" class="speaker-btn mb-8" aria-label="Listen to the word for this question"> <svg class="w-12 h-12 text-white pointer-events-none" fill="currentColor" viewBox="0 0 20 20"> <path d="M10 3.5L6 7H3v6h3l4 3.5v-13z"/> <path d="M14 10a4 4 0 00-4-4v8a4 4 0 004-4z"/> </svg> </button> <div class="flex flex-col items-center gap-4"> ${q.options.map(opt => `<button class="option-button english-font w-48" data-word="${opt}">${opt}</button>`).join('')} </div> `; document.querySelectorAll('.option-button').forEach(btn => { btn.onclick = () => { this.game.handleAnswer(btn.dataset.word === q.answer, btn); }; }); }
+            renderBuildTheWord(q, data) { const shuffledLetters = this.game.shuffleArray(q.word.split('')).join(''); this.ui.elements.modal_body.innerHTML = ` <p class="text-xl text-gray-600 mb-8">${data.instruction}</p> <div class="text-6xl mb-6">${q.image}</div> <button data-speak="${q.word}" class="speaker-btn mb-8" aria-label="Listen to the word"> <svg class="w-10 h-10 text-white pointer-events-none" fill="currentColor" viewBox="0 0 20 20"><path d="M10 3.5L6 7H3v6h3l4 3.5v-13z"/><path d="M14 10a4 4 0 00-4-4v8a4 4 0 004-4z"/></svg> </button> <div id="letter-boxes" class="mb-8" dir="ltr">${q.word.split('').map(() => `<div class="letter-box"></div>`).join('')}</div> <div id="letter-choices" dir="ltr">${shuffledLetters.split('').map(letter => `<div class="letter-choice">${letter}</div>`).join('')}</div> `; this.audio.speak(q.word); const choices = document.querySelectorAll('.letter-choice'); const boxes = document.querySelectorAll('.letter-box'); choices.forEach(choice => { choice.addEventListener('click', () => { const firstEmptyBox = Array.from(boxes).find(box => !box.textContent); if (firstEmptyBox) { firstEmptyBox.textContent = choice.textContent; choice.style.visibility = 'hidden'; this.checkWord(q.word); } }); }); boxes.forEach((box, index) => { box.addEventListener('click', () => { if (box.textContent) { const letterToReturn = box.textContent; box.textContent = ''; const choiceToRestore = Array.from(choices).find(c => c.textContent === letterToReturn && c.style.visibility === 'hidden'); if (choiceToRestore) { choiceToRestore.style.visibility = 'visible'; } } }); }); }
+            checkWord(correctWord) { const boxes = document.querySelectorAll('.letter-box'); let currentWord = Array.from(boxes).map(box => box.textContent).join(''); if (currentWord.length === correctWord.length) { const isCorrect = currentWord === correctWord; this.game.handleAnswer(isCorrect, document.getElementById('letter-boxes')); } }
+        }
+        class ModernPhonicsApp {
+            constructor() { this.dataManager = new DataManager(); this.stateManager = new StateManager(); this.audioManager = new AudioManager(); this.uiManager = new UIManager(this.dataManager, this.stateManager, this.audioManager); this.gameEngine = new GameEngine(this.dataManager, this.stateManager, this.uiManager, this.audioManager); this.initEventListeners(); }
+            initEventListeners() {
+                const { elements } = this.uiManager;
+                elements.start_btn.addEventListener('click', () => this.start());
+                elements.back_btn.addEventListener('click', () => this.uiManager.renderSkillsGrid());
+                elements.success_close_btn.addEventListener('click', () => {
+                    this.uiManager.hideSuccessModal();
+                    if (this.stateManager.currentTechniqueId) {
+                        this.uiManager.renderTechniqueView(this.stateManager.currentTechniqueId);
+                    } else {
+                        this.uiManager.renderSkillsGrid();
+                    }
+                });
+                elements.modal_exit_btn.addEventListener('click', () => this.uiManager.hideModal());
+                elements.modal_action_btn.addEventListener('click', () => {
+                    const { step } = this.stateManager.activitySession;
+                    if (step === 'learn') {
+                       this.gameEngine.endSession();
+                    }
+                });
+                document.addEventListener('click', (e) => {
+                    const speakerButton = e.target.closest('[data-speak]');
+                    if (speakerButton) { this.audioManager.speak(speakerButton.dataset.speak); return; }
+                    const skillCard = e.target.closest('#skills-grid .skill-card');
+                    if (skillCard) { const techniqueId = skillCard.dataset.techniqueId; if (techniqueId) { this.stateManager.currentTechniqueId = techniqueId; this.uiManager.renderTechniqueView(techniqueId); } return; }
+                    const stepButton = e.target.closest('.step-button');
+                    if (stepButton && stepButton.dataset.step) { const { step, subskillId } = stepButton.dataset; if (!stepButton.disabled && this.stateManager.currentTechniqueId) { this.gameEngine.runActivity(this.stateManager.currentTechniqueId, subskillId, step); } }
+                });
+            }
+            start() { this.uiManager.elements.splash_screen.style.display = 'none'; this.uiManager.elements.app.classList.remove('hidden'); this.uiManager.renderSkillsGrid(); }
+        }
+        document.addEventListener('DOMContentLoaded', () => { const app = new ModernPhonicsApp(); });
+    </script>
+</body>
+</html>
